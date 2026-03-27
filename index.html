@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #f6f8fb;
+            --card: #ffffff;
+            --text: #0c1222;
+            --muted: #6b7a90;
+            --border: #e4e9f0;
+            --blue: #2563eb;
+            --blue-soft: #eff4ff;
+            --green: #059669;
+            --green-soft: #ecfdf5;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --red: #dc2626;
+            --red-soft: #fef2f2;
+            --r: 10px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, .07);
+        }
+
+        html {
+            font-family: 'Inter', system-ui, sans-serif;
+            font-size: 14px;
+            color: var(--text);
+            background: var(--bg)
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 0
+        }
+
+        /* ── Top Bar ── */
+        .topbar {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar h1 {
+            font-size: 17px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .topbar h1 .icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800
+        }
+
+        .tab-row {
+            display: flex;
+            gap: 4px;
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 3px
+        }
+
+        .tab {
+            padding: 7px 16px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--muted);
+            transition: .15s
+        }
+
+        .tab:hover {
+            color: var(--text)
+        }
+
+        .tab.active {
+            background: var(--card);
+            color: var(--text);
+            box-shadow: var(--shadow)
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 14px
+        }
+
+        .env-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--amber-soft);
+            color: var(--amber)
+        }
+
+        /* ── Content Wrap ── */
+        .wrap {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 28px 40px 60px
+        }
+
+        /* ── Section Headers ── */
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px
+        }
+
+        .section-head h2 {
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .section-head h2 .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%
+        }
+
+        /* ── Grids ── */
+        .g4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 28px
+        }
+
+        .g3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 28px
+        }
+
+        .g2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 28px
+        }
+
+        .g23 {
+            display: grid;
+            grid-template-columns: 2fr 3fr;
+            gap: 18px;
+            margin-bottom: 28px
+        }
+
+        .g32 {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 18px;
+            margin-bottom: 28px
+        }
+
+        /* ── Card ── */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 22px;
+            box-shadow: var(--shadow);
+            transition: box-shadow .2s, transform .2s
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px)
+        }
+
+        /* ── KPI Cards ── */
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            margin-bottom: 10px
+        }
+
+        .kpi-val {
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.1;
+            display: flex;
+            align-items: baseline;
+            gap: 8px
+        }
+
+        .kpi-sub {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 8px;
+            font-weight: 400
+        }
+
+        .trend {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 10px
+        }
+
+        .trend.up {
+            background: var(--green-soft);
+            color: var(--green)
+        }
+
+        .trend.down {
+            background: var(--red-soft);
+            color: var(--red)
+        }
+
+        /* ── Progress Bar ── */
+        .progress-track {
+            height: 6px;
+            background: var(--bg);
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width .6s ease
+        }
+
+        /* ── Status Pill ── */
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap
+        }
+
+        .pill::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0
+        }
+
+        .pill-green {
+            background: var(--green-soft);
+            color: var(--green)
+        }
+
+        .pill-green::before {
+            background: var(--green)
+        }
+
+        .pill-amber {
+            background: var(--amber-soft);
+            color: var(--amber)
+        }
+
+        .pill-amber::before {
+            background: var(--amber)
+        }
+
+        .pill-red {
+            background: var(--red-soft);
+            color: var(--red)
+        }
+
+        .pill-red::before {
+            background: var(--red)
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            transition: .15s;
+            font-family: inherit
+        }
+
+        .btn:hover {
+            background: var(--bg)
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            color: #fff;
+            border-color: var(--blue)
+        }
+
+        .btn-blue:hover {
+            background: #1d4ed8
+        }
+
+        .btn-sm {
+            padding: 4px 10px;
+            font-size: 11px
+        }
+
+        /* ── Device Health Table ── */
+        .tbl-wrap {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-bottom: 28px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--muted);
+            background: var(--bg);
+            border-bottom: 1px solid var(--border)
+        }
+
+        td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            vertical-align: middle
+        }
+
+        tr:last-child td {
+            border-bottom: none
+        }
+
+        tr:hover td {
+            background: rgba(37, 99, 235, .015)
+        }
+
+        .dev-name {
+            font-weight: 700;
+            color: var(--text)
+        }
+
+        .dev-loc {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        .fw-ok {
+            color: var(--green);
+            font-weight: 600;
+            font-size: 12px
+        }
+
+        .fw-warn {
+            color: var(--red);
+            font-weight: 600;
+            font-size: 12px
+        }
+
+        .cal-ok {
+            color: var(--green);
+            font-weight: 600;
+            font-size: 12px
+        }
+
+        .cal-soon {
+            color: var(--amber);
+            font-weight: 600;
+            font-size: 12px
+        }
+
+        /* ── Log Window ── */
+        .log-box {
+            background: #0f172a;
+            border-radius: var(--r);
+            padding: 18px;
+            height: 300px;
+            overflow-y: auto;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 12px;
+            color: #94a3b8
+        }
+
+        .log-box::-webkit-scrollbar {
+            width: 4px
+        }
+
+        .log-box::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 2px
+        }
+
+        .log-line {
+            margin-bottom: 6px;
+            display: flex;
+            gap: 10px;
+            line-height: 1.5;
+            animation: logFade .4s ease
+        }
+
+        @keyframes logFade {
+            from {
+                opacity: 0;
+                transform: translateY(4px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .log-ts {
+            color: #475569;
+            flex-shrink: 0
+        }
+
+        .log-ok {
+            color: #34d399
+        }
+
+        .log-err {
+            color: #fb7185
+        }
+
+        .log-info {
+            color: #60a5fa
+        }
+
+        .log-default {
+            color: #cbd5e1
+        }
+
+        /* ── Architecture Diagram ── */
+        .arch {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 20px 8px
+        }
+
+        .arch-node {
+            flex: 1;
+            text-align: center;
+            padding: 20px 12px;
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow)
+        }
+
+        .arch-node.highlight {
+            border-color: var(--blue);
+            background: var(--blue-soft)
+        }
+
+        .arch-node .emoji {
+            font-size: 28px;
+            margin-bottom: 8px
+        }
+
+        .arch-node .title {
+            font-weight: 700;
+            font-size: 13px
+        }
+
+        .arch-node .sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px
+        }
+
+        .arch-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            color: var(--muted);
+            flex-shrink: 0;
+            width: 90px
+        }
+
+        .arch-arrow .label {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            text-align: center
+        }
+
+        .arch-arrow .line {
+            width: 36px;
+            height: 2px;
+            background: var(--border);
+            position: relative
+        }
+
+        .arch-arrow .line::after {
+            content: '▶';
+            position: absolute;
+            right: -8px;
+            top: -7px;
+            font-size: 10px;
+            color: var(--border)
+        }
+
+        /* ── Unassigned Results ── */
+        .unassigned-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: .15s
+        }
+
+        .unassigned-item:hover {
+            border-color: var(--amber);
+            background: var(--amber-soft)
+        }
+
+        .unassigned-item:last-child {
+            margin-bottom: 0
+        }
+
+        .un-title {
+            font-weight: 700;
+            font-size: 13px
+        }
+
+        .un-meta {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        /* ── HIPAA Compliance Badge ── */
+        .compliance-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+            flex-wrap: wrap
+        }
+
+        .compliance-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            background: var(--green-soft);
+            color: var(--green);
+            border: 1px solid rgba(5, 150, 105, .15)
+        }
+
+        .compliance-badge.warn {
+            background: var(--amber-soft);
+            color: var(--amber);
+            border-color: rgba(217, 119, 6, .15)
+        }
+
+        /* ── Gauge Widget ── */
+        .gauge-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column
+        }
+
+        .gauge-canvas {
+            position: relative;
+            width: 160px;
+            height: 100px
+        }
+
+        /* ── Responsive ── */
+        @media(max-width:1100px) {
+            .g4 {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .g3 {
+                grid-template-columns: 1fr
+            }
+
+            .g2,
+            .g23,
+            .g32 {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <h1>
+            <span class="icon">DC</span>
+            Device Command Center
+        </h1>
+        <div class="tab-row">
+            <div class="tab active" onclick="showView('overview')">Overview</div>
+            <div class="tab" onclick="showView('devices')">Device Health</div>
+            <div class="tab" onclick="showView('sync')">Sync & Logs</div>
+            <div class="tab" onclick="showView('compliance')">HIPAA & Security</div>
+        </div>
+        <div class="topbar-right">
+            <span class="env-badge">Demo Environment</span>
+            <button class="btn btn-sm" onclick="window.print()">↓ Export</button>
+        </div>
+    </div>
+
+    <div class="wrap">
+
+        <!-- ════════════════════════════════════════════════════ -->
+        <!-- VIEW: OVERVIEW (Default)                            -->
+        <!-- ════════════════════════════════════════════════════ -->
+        <div id="view-overview">
+
+            <!-- KPI Row -->
+            <div class="section-head">
+                <h2><span class="dot" style="background:var(--blue)"></span> Executive Metrics — March 2026</h2>
+                <button class="btn btn-sm">Download Report</button>
+            </div>
+            <div class="g4">
+                <div class="card">
+                    <div class="kpi-label">Reclaimed Nursing Time (YTD)</div>
+                    <div class="kpi-val">1,240 <small
+                            style="font-size:13px;font-weight:500;color:var(--muted)">hrs</small> <span
+                            class="trend up">↑ 14%</span></div>
+                    <div class="kpi-sub">≈ $43,400 saved in manual data entry labor</div>
+                </div>
+                <div class="card">
+                    <div class="kpi-label">High-Value Diagnostics Revenue</div>
+                    <div class="kpi-val">$245.2K <span class="trend up">↑ 22%</span></div>
+                    <div class="kpi-sub">DEXA + VO2 Max combined billings</div>
+                </div>
+                <div class="card">
+                    <div class="kpi-label">Data Integrity Score</div>
+                    <div class="kpi-val">99.8%</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:99.8%;background:var(--green)"></div>
+                    </div>
+                    <div class="kpi-sub">Automated syncs vs. manual audits</div>
+                </div>
+                <div class="card">
+                    <div class="kpi-label">Active Devices Connected</div>
+                    <div class="kpi-val">5 <small style="font-size:13px;font-weight:500;color:var(--muted)">/ 5</small>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:100%;background:var(--blue)"></div>
+                    </div>
+                    <div class="kpi-sub">All devices reporting normally</div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="g32">
+                <div class="card" style="padding-bottom:16px">
+                    <div class="kpi-label" style="margin-bottom:14px">Equipment Utilization vs Break-Even Target</div>
+                    <div style="position:relative;height:240px"><canvas id="utilizationChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="kpi-label"
+                        style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center">
+                        Unassigned Results
+                        <span class="pill pill-amber">3 Pending</span>
+                    </div>
+                    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Device captured data but the patient
+                        was not checked in. Link manually below.</p>
+                    <div class="unassigned-item">
+                        <div>
+                            <div class="un-title">KORR CardioCoach — VO2 Max</div>
+                            <div class="un-meta">10:42 AM · No active encounter found</div>
+                        </div>
+                        <button class="btn btn-blue btn-sm">Link Patient</button>
+                    </div>
+                    <div class="unassigned-item">
+                        <div>
+                            <div class="un-title">Midmark IQecg — Digital EKG</div>
+                            <div class="un-meta">09:15 AM · Missing MRN mapping</div>
+                        </div>
+                        <button class="btn btn-blue btn-sm">Link Patient</button>
+                    </div>
+                    <div class="unassigned-item">
+                        <div>
+                            <div class="un-title">GE Lunar iDXA — Body Comp</div>
+                            <div class="un-meta">08:33 AM · Walk-in, no appointment</div>
+                        </div>
+                        <button class="btn btn-blue btn-sm">Link Patient</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middleware Architecture -->
+            <div class="section-head">
+                <h2><span class="dot" style="background:var(--green)"></span> Middleware Bridge Architecture</h2>
+            </div>
+            <div class="card" style="margin-bottom:28px">
+                <div class="arch">
+                    <div class="arch-node">
+                        <div class="emoji">📟</div>
+                        <div class="title">Local Devices</div>
+                        <div class="sub">GE iDXA · KORR · Welch Allyn · Midmark · Abbott</div>
+                        <div class="sub" style="margin-top:6px"><span class="pill pill-green">PDF / Serial / CSV</span>
+                        </div>
+                    </div>
+                    <div class="arch-arrow">
+                        <div class="label">Device Agent<br>Capture</div>
+                        <div class="line"></div>
+                    </div>
+                    <div class="arch-node highlight">
+                        <div class="emoji">⚙️</div>
+                        <div class="title">Command Center Middleware</div>
+                        <div class="sub">HL7 / FHIR R4 Conversion Engine</div>
+                        <div class="sub" style="margin-top:6px"><span class="pill pill-green">Encrypted · HIPAA</span>
+                        </div>
+                    </div>
+                    <div class="arch-arrow">
+                        <div class="label">athenaDeviceLink<br>API Push</div>
+                        <div class="line"></div>
+                    </div>
+                    <div class="arch-node">
+                        <div class="emoji">☁️</div>
+                        <div class="title">athenaOne EHR</div>
+                        <div class="sub">Discrete Data → Patient Chart</div>
+                        <div class="sub" style="margin-top:6px"><span class="pill pill-green">Body Fat % · VO2 ·
+                                EKG</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════ -->
+        <!-- VIEW: DEVICE HEALTH                                 -->
+        <!-- ════════════════════════════════════════════════════ -->
+        <div id="view-devices" style="display:none">
+            <div class="section-head">
+                <h2><span class="dot" style="background:var(--blue)"></span> Device Health & Inventory</h2><button
+                    class="btn btn-blue btn-sm">↻ Resync All</button>
+            </div>
+            <div class="tbl-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Device / Asset</th>
+                            <th>Location</th>
+                            <th>Connection</th>
+                            <th>Firmware / Patches</th>
+                            <th>Next Calibration</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="dev-name">GE Lunar iDXA</div>
+                                <div class="dev-loc">Body Composition & Bone Density</div>
+                            </td>
+                            <td>Room 3</td>
+                            <td><span class="pill pill-green">Active · Sync 100%</span></td>
+                            <td><span class="fw-ok">✓ Patch v4.2.1</span></td>
+                            <td><span class="cal-ok">140 days</span></td>
+                            <td><button class="btn btn-sm">Logs</button> <button class="btn btn-sm">Schedule
+                                    Tech</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="dev-name">KORR CardioCoach</div>
+                                <div class="dev-loc">VO2 Max · Metabolic Diagnostic</div>
+                            </td>
+                            <td>Suite B</td>
+                            <td><span class="pill pill-green">Active · Sync 100%</span></td>
+                            <td><span class="fw-ok">✓ Up to date</span></td>
+                            <td><span class="cal-ok">45 days</span></td>
+                            <td><button class="btn btn-sm">Logs</button> <button class="btn btn-sm">Schedule
+                                    Tech</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="dev-name">Welch Allyn Connex Vitals</div>
+                                <div class="dev-loc">Standard Intake Vitals</div>
+                            </td>
+                            <td>Triage A</td>
+                            <td><span class="pill pill-amber">Intermittent · 12m ago</span></td>
+                            <td><span class="fw-warn">⚠ 0-Day Vulnerability</span></td>
+                            <td><span class="cal-ok">Routine OK</span></td>
+                            <td><button class="btn btn-blue btn-sm">Push Update</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="dev-name">Midmark IQecg</div>
+                                <div class="dev-loc">Digital EKG</div>
+                            </td>
+                            <td>Exam 2</td>
+                            <td><span class="pill pill-green">Active · Sync 100%</span></td>
+                            <td><span class="fw-ok">✓ Patch v2.1</span></td>
+                            <td><span class="cal-soon">14 days</span></td>
+                            <td><button class="btn btn-sm">Logs</button> <button class="btn btn-blue btn-sm">Schedule
+                                    Tech</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="dev-name">Abbott ID NOW</div>
+                                <div class="dev-loc">Point-of-Care Testing</div>
+                            </td>
+                            <td>Lab Area</td>
+                            <td><span class="pill pill-green">Active · Sync 100%</span></td>
+                            <td><span class="fw-ok">✓ Patch v9.0</span></td>
+                            <td><span class="cal-ok">Auto-calibrated</span></td>
+                            <td><button class="btn btn-sm">Logs</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Maintenance Calendar Card -->
+            <div class="g2">
+                <div class="card">
+                    <div class="kpi-label">Upcoming Maintenance Schedule</div>
+                    <div style="margin-top:12px">
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+                            <div><strong>Midmark IQecg</strong><span style="color:var(--muted);font-size:12px"> —
+                                    Calibration</span></div>
+                            <div style="display:flex;gap:8px;align-items:center"><span class="pill pill-amber">Due Apr
+                                    10</span><button class="btn btn-sm">Schedule</button></div>
+                        </div>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+                            <div><strong>KORR CardioCoach</strong><span style="color:var(--muted);font-size:12px"> —
+                                    Calibration</span></div>
+                            <div style="display:flex;gap:8px;align-items:center"><span class="pill pill-green">May
+                                    11</span><button class="btn btn-sm">Schedule</button></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0">
+                            <div><strong>GE Lunar iDXA</strong><span style="color:var(--muted);font-size:12px"> — Annual
+                                    PM</span></div>
+                            <div style="display:flex;gap:8px;align-items:center"><span class="pill pill-green">Aug
+                                    14</span><button class="btn btn-sm">Schedule</button></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="kpi-label">Device Uptime — Last 30 Days</div>
+                    <div style="position:relative;height:200px;margin-top:8px"><canvas id="uptimeChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════ -->
+        <!-- VIEW: SYNC & LOGS                                   -->
+        <!-- ════════════════════════════════════════════════════ -->
+        <div id="view-sync" style="display:none">
+            <div class="section-head">
+                <h2><span class="dot" style="background:var(--green)"></span> Live Sync Log</h2><button
+                    class="btn btn-sm">Pause Feed</button>
+            </div>
+            <div class="g23">
+                <div class="card" style="padding:0;overflow:hidden">
+                    <div class="log-box" id="logWindow" style="height:440px;border-radius:var(--r)"></div>
+                </div>
+                <div>
+                    <div class="card" style="margin-bottom:18px">
+                        <div class="kpi-label">Sync Summary — Today</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px">
+                            <div>
+                                <div class="kpi-val" style="font-size:22px">247</div>
+                                <div class="kpi-sub">Total Syncs</div>
+                            </div>
+                            <div>
+                                <div class="kpi-val" style="font-size:22px;color:var(--green)">243</div>
+                                <div class="kpi-sub">Successful</div>
+                            </div>
+                            <div>
+                                <div class="kpi-val" style="font-size:22px;color:var(--amber)">3</div>
+                                <div class="kpi-sub">Unassigned</div>
+                            </div>
+                            <div>
+                                <div class="kpi-val" style="font-size:22px;color:var(--red)">1</div>
+                                <div class="kpi-sub">Failed (retried)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="kpi-label">Sync Success Rate — 7 Days</div>
+                        <div style="position:relative;height:180px;margin-top:8px"><canvas id="syncRateChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════ -->
+        <!-- VIEW: HIPAA & SECURITY                              -->
+        <!-- ════════════════════════════════════════════════════ -->
+        <div id="view-compliance" style="display:none">
+            <div class="section-head">
+                <h2><span class="dot" style="background:var(--green)"></span> HIPAA Compliance & Security</h2><button
+                    class="btn btn-sm">Generate Audit Report</button>
+            </div>
+            <div class="g3">
+                <div class="card">
+                    <div class="kpi-label">Encryption Status</div>
+                    <div class="kpi-val" style="color:var(--green)">AES-256</div>
+                    <div class="kpi-sub">All data in transit and at rest</div>
+                    <div class="compliance-row">
+                        <div class="compliance-badge">✓ TLS 1.3</div>
+                        <div class="compliance-badge">✓ At-Rest</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="kpi-label">Access Audit Log</div>
+                    <div class="kpi-val">1,892 <small
+                            style="font-size:13px;font-weight:500;color:var(--muted)">events</small></div>
+                    <div class="kpi-sub">Last 30 days · 0 unauthorized attempts</div>
+                    <div class="compliance-row">
+                        <div class="compliance-badge">✓ RBAC Enforced</div>
+                        <div class="compliance-badge">✓ MFA Active</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="kpi-label">Firmware Compliance</div>
+                    <div class="kpi-val">4 <small style="font-size:13px;font-weight:500;color:var(--muted)">/ 5
+                            Patched</small></div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:80%;background:var(--amber)"></div>
+                    </div>
+                    <div class="kpi-sub" style="color:var(--red);font-weight:600;margin-top:8px">⚠ Welch Allyn — 0-Day
+                        Vulnerability Open</div>
+                    <div class="compliance-row">
+                        <div class="compliance-badge warn">Action Required</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-head" style="margin-top:12px">
+                <h2><span class="dot" style="background:var(--blue)"></span> Security Event Timeline</h2>
+            </div>
+            <div class="card" style="margin-bottom:28px">
+                <table style="font-size:13px">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Event</th>
+                            <th>Device</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="color:var(--muted)">Today 07:12</td>
+                            <td>Firmware scan completed</td>
+                            <td>All devices</td>
+                            <td><span class="pill pill-green">Info</span></td>
+                            <td>Complete</td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--muted)">Today 06:45</td>
+                            <td>0-Day CVE-2026-1847 detected</td>
+                            <td>Welch Allyn Connex</td>
+                            <td><span class="pill pill-red">Critical</span></td>
+                            <td style="font-weight:600;color:var(--red)">Open</td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--muted)">Yesterday 22:00</td>
+                            <td>Automated patch v4.2.1 applied</td>
+                            <td>GE Lunar iDXA</td>
+                            <td><span class="pill pill-green">Info</span></td>
+                            <td>Resolved</td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--muted)">Yesterday 18:30</td>
+                            <td>TLS certificate renewed</td>
+                            <td>Middleware Agent</td>
+                            <td><span class="pill pill-green">Info</span></td>
+                            <td>Complete</td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--muted)">Mar 25 09:14</td>
+                            <td>Unauthorized access attempt blocked</td>
+                            <td>Abbott ID NOW API</td>
+                            <td><span class="pill pill-amber">Warning</span></td>
+                            <td>Blocked · Logged</td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--muted)">Mar 24 14:20</td>
+                            <td>HIPAA audit report generated</td>
+                            <td>System</td>
+                            <td><span class="pill pill-green">Info</span></td>
+                            <td>Archived</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-head">
+                <h2><span class="dot" style="background:var(--green)"></span> HIPAA Compliance Checklist</h2>
+            </div>
+            <div class="g2">
+                <div class="card">
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+                            <span style="font-weight:600">PHI Encryption (Transit)</span><span
+                                class="pill pill-green">Compliant</span></div>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+                            <span style="font-weight:600">PHI Encryption (At Rest)</span><span
+                                class="pill pill-green">Compliant</span></div>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+                            <span style="font-weight:600">Access Controls (RBAC)</span><span
+                                class="pill pill-green">Compliant</span></div>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+                            <span style="font-weight:600">Audit Log Retention (6yr)</span><span
+                                class="pill pill-green">Compliant</span></div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><span
+                                style="font-weight:600">Business Associate Agreement</span><span
+                                class="pill pill-green">Active</span></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+                            <span style="font-weight:600">Device Firmware Updates</span><span class="pill pill-amber">1
+                                Pending</span></div>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+                            <span style="font-weight:600">Breach Notification Plan</span><span
+                                class="pill pill-green">Active</span></div>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+                            <span style="font-weight:600">Staff Security Training</span><span
+                                class="pill pill-green">Current</span></div>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+                            <span style="font-weight:600">Disaster Recovery Test</span><span
+                                class="pill pill-green">Passed Mar 1</span></div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><span
+                                style="font-weight:600">Risk Assessment (Annual)</span><span
+                                class="pill pill-green">Completed</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /wrap -->
+
+    <script>
+        // ── Tab Navigation ──
+        function showView(name) {
+            document.querySelectorAll('[id^="view-"]').forEach(v => v.style.display = 'none');
+            document.getElementById('view-' + name).style.display = '';
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            if (name === 'devices' && !window._uptimeInit) initUptime();
+            if (name === 'sync' && !window._syncInit) initSyncRate();
+        }
+
+        // ── Utilization Chart ──
+        new Chart(document.getElementById('utilizationChart'), {
+            type: 'bar',
+            data: {
+                labels: ['GE Lunar iDXA', 'KORR CardioCoach', 'Midmark IQecg', 'Abbott ID NOW', 'Connex Vitals'],
+                datasets: [
+                    { label: 'Actual (March)', data: [142, 85, 210, 320, 1840], backgroundColor: '#2563eb', borderRadius: 4, barPercentage: .6 },
+                    { label: 'Break-even', data: [100, 50, 180, 200, 1500], backgroundColor: '#e2e8f0', borderRadius: 4, barPercentage: .6 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { family: 'Inter', size: 11 } } } },
+                scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } }, x: { grid: { display: false }, ticks: { font: { size: 11 } } } }
+            }
+        });
+
+        // ── Device Uptime Chart (lazy init) ──
+        function initUptime() {
+            window._uptimeInit = true;
+            new Chart(document.getElementById('uptimeChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['iDXA', 'CardioCoach', 'Connex', 'IQecg', 'ID NOW'],
+                    datasets: [{ label: 'Uptime %', data: [99.9, 99.8, 97.2, 99.5, 99.9], backgroundColor: d => d.raw < 99 ? '#f59e0b' : '#059669', borderRadius: 4 }]
+                },
+                options: {
+                    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { min: 95, max: 100, grid: { color: '#f1f5f9' }, ticks: { callback: v => v + '%', font: { size: 11 } } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } }
+                }
+            });
+        }
+
+        // ── Sync Rate Chart (lazy init) ──
+        function initSyncRate() {
+            window._syncInit = true;
+            new Chart(document.getElementById('syncRateChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{ label: 'Success %', data: [99.6, 99.8, 100, 99.9, 99.7, 100, 99.8], borderColor: '#059669', backgroundColor: 'rgba(5,150,105,.08)', fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: '#059669' }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { min: 98, max: 100.2, ticks: { callback: v => v + '%', font: { size: 11 } }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false }, ticks: { font: { size: 11 } } } }
+                }
+            });
+        }
+
+        // ── Live Log Simulation ──
+        const logData = [
+            { msg: 'Patient #XXXXX: VO2 Max Result → athenaOne', type: 'ok' },
+            { msg: 'Patient #XXXXX: iDXA Bone Density → athenaOne', type: 'ok' },
+            { msg: 'Patient #XXXXX: Connex Vitals (BP 120/80, HR 72) → athenaOne', type: 'ok' },
+            { msg: 'Patient #XXXXX: ID NOW Rapid Strep (Neg) → athenaOne', type: 'ok' },
+            { msg: 'Patient #XXXXX: IQecg PDF → athenaOne', type: 'ok' },
+            { msg: 'System: Device Agent heartbeat verified — all endpoints healthy', type: 'info' },
+            { msg: 'System: FHIR R4 bundle validated — 0 schema errors', type: 'info' },
+            { msg: 'WARN: KORR CardioCoach — unassigned result detected, pending manual link', type: 'err' },
+            { msg: 'Patient #XXXXX: iDXA Body Fat % (22.4) → athenaOne', type: 'ok' },
+            { msg: 'System: athenaDeviceLink API responded 200 OK — batch push complete', type: 'info' },
+        ];
+
+        const logEl = document.getElementById('logWindow');
+        function addLog(entry) {
+            const t = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const id = String(Math.floor(10000 + Math.random() * 90000));
+            const m = entry.msg.replace('#XXXXX', '#' + id);
+            const cls = entry.type === 'ok' ? 'log-ok' : entry.type === 'err' ? 'log-err' : 'log-info';
+            const status = entry.type === 'ok' ? ' [SUCCESS]' : entry.type === 'err' ? '' : '';
+            const div = document.createElement('div');
+            div.className = 'log-line';
+            div.innerHTML = '<span class="log-ts">' + t + '</span><span class="' + cls + '">' + m + status + '</span>';
+            logEl.appendChild(div);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+        // Seed initial logs
+        for (let i = 0; i < 12; i++) addLog(logData[Math.floor(Math.random() * logData.length)]);
+        // Live feed
+        setInterval(() => addLog(logData[Math.floor(Math.random() * logData.length)]), 2800);
+    </script>
+</body>
+
+</html>
